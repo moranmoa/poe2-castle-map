@@ -116,10 +116,6 @@ function process(json) {
   state.now = json.meta?.last_update ? Date.parse(json.meta.last_update) : Date.now();
   const castles = rows.map(c => ({ ...c }));
   for (const c of castles) if (c.faction && !FACTIONS.includes(c.faction)) addFaction(c.faction);
-  // map bounds follow the data, so new castles outside the current area still fit
-  const bxs = castles.map(c => c.block_x), bys = castles.map(c => c.block_y);
-  state.bx0 = Math.min(-24, Math.min(...bxs) - 3); state.bx1 = Math.max(24, Math.max(...bxs) + 3);
-  state.by0 = Math.min(-2, Math.min(...bys) - 3); state.by1 = Math.max(23, Math.max(...bys) + 3);
   state.byIdx = new Map(castles.map(c => [c.index, c]));
 
   const edges = [], seen = new Set(), missing = new Map();
@@ -233,21 +229,38 @@ function renderLegend() {
 }
 
 /* ------------------------------------------------------------------ map */
-const P = c => [(c.block_x - state.bx0) * S, (state.by1 - c.block_y) * S];   // atlas y grows upward
-const mapW = () => (state.bx1 - state.bx0) * S, mapH = () => (state.by1 - state.by0) * S;
+// Projection. The API's atlas blocks form a grid that the game shows rotated (isometric camera):
+// calibrated in-game with #55 Shakari Acropolis (1,10) and #48 Craiceann Refuge (1,8), where 2 blocks "down"
+// appear ~1050 px right and ~950 px down on screen → 45° rotation with a slight vertical squash.
+// "Game orientation" off shows the raw grid (atlas y grows upward).
+const ROT = 45 * Math.PI / 180, SQUASH = 0.9;
+function T(bx, by) {
+  const x0 = bx, y0 = -by;
+  if (!$('#optRotate').checked) return [x0, y0];
+  return [x0 * Math.cos(ROT) + y0 * Math.sin(ROT), (-x0 * Math.sin(ROT) + y0 * Math.cos(ROT)) * SQUASH];
+}
+// map bounds follow the data (and the projection), so new castles anywhere still fit
+function computeBounds() {
+  const pts = state.castles.map(c => T(c.block_x, c.block_y));
+  state.X0 = Math.min(...pts.map(p => p[0])) - 3; state.X1 = Math.max(...pts.map(p => p[0])) + 3;
+  state.Y0 = Math.min(...pts.map(p => p[1])) - 3; state.Y1 = Math.max(...pts.map(p => p[1])) + 3;
+}
+const P = c => { const [x, y] = T(c.block_x, c.block_y); return [(x - state.X0) * S, (y - state.Y0) * S]; };
+const mapW = () => (state.X1 - state.X0) * S, mapH = () => (state.Y1 - state.Y0) * S;
 
 function renderTerritory() {
   const img = $('#territory');
+  computeBounds();
   if (!$('#optTerritory').checked) { img.setAttribute('href', ''); return; }
   const step = 0.125, maxD = 2.4;
-  const w = Math.round((state.bx1 - state.bx0) / step), h = Math.round((state.by1 - state.by0) / step);
+  const w = Math.round((state.X1 - state.X0) / step), h = Math.round((state.Y1 - state.Y0) / step);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d'); const id = ctx.createImageData(w, h);
-  const pts = state.castles.map(c => [c.block_x, c.block_y, toRgb(nodeColor(c))]);
+  const pts = state.castles.map(c => [...T(c.block_x, c.block_y), toRgb(nodeColor(c))]);
   for (let py = 0; py < h; py++) {
-    const by = state.by1 - py * step;
+    const by = state.Y0 + py * step;
     for (let px = 0; px < w; px++) {
-      const bx = px * step + state.bx0;
+      const bx = state.X0 + px * step;
       let best = 1e9, bi = -1, second = 1e9;
       for (let i = 0; i < pts.length; i++) {
         const dx = pts[i][0] - bx, dy = pts[i][1] - by, d = dx * dx + dy * dy;
@@ -273,6 +286,7 @@ function toRgb(c) {
 }
 
 function renderMap() {
+  computeBounds();
   state.maxCmd = Math.max(1, ...state.castles.map(c => c.commanders));
   const grid = $('#gridLayer'), E = $('#edgeLayer'), N = $('#nodeLayer'), Lb = $('#labelLayer');
   grid.innerHTML = E.innerHTML = N.innerHTML = Lb.innerHTML = '';
@@ -700,6 +714,8 @@ function setupUI() {
   $('#colorMode').onchange = e => { state.colorMode = e.target.value; renderLegend(); renderTerritory(); renderMap(); };
   $('#optTerritory').onchange = renderTerritory;
   ['#optEdges', '#optFront', '#optLabels', '#optSize', '#labelMode'].forEach(s => $(s).onchange = renderMap);
+  $('#optRotate').onchange = () => { localStorage.setItem('cm.rotate', $('#optRotate').checked ? '1' : '0'); renderTerritory(); renderMap(); fit(); };
+  $('#optRotate').checked = localStorage.getItem('cm.rotate') !== '0';
   $('#optWeak').onchange = () => { renderLegend(); renderMap(); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   window.addEventListener('resize', () => { if (state.castles.length) fit(); });
