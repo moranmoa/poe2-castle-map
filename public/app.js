@@ -11,8 +11,6 @@ const LEAGUE_API = {
   ssf: 'SSF Conquerors of Wraeclast', hcssf: 'HC SSF Conquerors of Wraeclast',
 };
 const REFRESH_MS = 5 * 60 * 1000;
-// Live data proxy (Cloudflare Worker in /worker). Empty = no proxy: the site uses the repository snapshot.
-const LIVE_PROXY = '';
 const WEAK_N = 5;
 
 const $ = s => document.querySelector(s);
@@ -88,7 +86,6 @@ async function load(force) {
     ['sample.json', 'src.sample'],
   ];
   if (state.useStatic) tries.shift();   // no local server here; skip the 404
-  if (LIVE_PROXY) tries.splice(state.useStatic ? 0 : 1, 0, [`${LIVE_PROXY}?league=${state.league}`, 'src.live']);
   let json = null, lastErr;
   for (const [url, src] of tries) {
     try {
