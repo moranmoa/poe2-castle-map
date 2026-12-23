@@ -19,7 +19,7 @@ Why these languages: after English, Russian, Brazilian Portuguese, German, Chine
 **Map**
 - Every castle at its atlas position, with **adjacency lines** and highlighted **front lines** (neighbours from different factions).
 - A soft **territory** layer around each castle.
-- **5 weakest castles per faction** get a cyan ring and a numbered badge (1 = weakest).
+- **5 weakest castles per faction** get a magenta ring and a numbered badge (1 = weakest).
   - Order: lowest `relative_strength`.
   - Ties go to fewer commanders, then the oldest capture, then the lower castle index.
   - The marking can be toggled on and off, and there's also a "weakest 5 only" filter.

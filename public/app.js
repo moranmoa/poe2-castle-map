@@ -4,8 +4,8 @@
 const S = 40;                       // pixels per atlas block
 // Known factions; any new faction that appears in the API is added at runtime (see addFaction)
 const FACTIONS = ['Ezomyte', 'Maraketh', 'Karui'];
-const FCOLOR = { Ezomyte: '#4fb37a', Maraketh: '#e0b23c', Karui: '#e0614f' };
-const EXTRA_COLORS = ['#9b7bff', '#3fb6c9', '#d77bd0', '#8fbf3f', '#ff8a3d'];
+const FCOLOR = { Ezomyte: '#4a8fe0', Maraketh: '#e0b23c', Karui: '#4fb37a' };
+const EXTRA_COLORS = ['#9b7bff', '#e0614f', '#d77bd0', '#8fbf3f', '#ff8a3d'];
 const LEAGUE_API = {
   trade: 'Conquerors of Wraeclast', hc: 'HC Conquerors of Wraeclast',
   ssf: 'SSF Conquerors of Wraeclast', hcssf: 'HC SSF Conquerors of Wraeclast',
@@ -223,7 +223,7 @@ function renderLegend() {
   h += `<hr style="border-color:var(--line)">
     <div><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#ff5a4a" stroke-width="2"/></svg> ${t('legend.attack')}</div>
     <div><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="none" stroke="#fff" stroke-dasharray="2 2"/></svg> ${t('legend.recent')}</div>
-    ${$('#optWeak').checked ? `<div><svg width="16" height="14"><circle cx="7" cy="8" r="5" fill="none" stroke="#39c5ff" stroke-width="2"/><circle cx="12" cy="4" r="3.5" fill="#39c5ff"/></svg> ${t('legend.weak')}</div>` : ''}
+    ${$('#optWeak').checked ? `<div><svg width="16" height="14"><circle cx="7" cy="8" r="5" fill="none" stroke="#ff4fd8" stroke-width="2"/><circle cx="12" cy="4" r="3.5" fill="#ff4fd8"/></svg> ${t('legend.weak')}</div>` : ''}
     <div><svg width="22" height="8"><line x1="0" y1="4" x2="22" y2="4" stroke="#ffefc8" stroke-width="2" stroke-dasharray="5 3"/></svg> ${t('legend.front')}</div>`;
   L.innerHTML = h;
 }

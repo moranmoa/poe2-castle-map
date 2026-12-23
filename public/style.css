@@ -107,9 +107,9 @@ html[dir=rtl] #mapOptions, html[dir=rtl] #legend, html[dir=rtl] #tooltip { direc
 .spacer { flex: 1; }
 #footer { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 11px; white-space: nowrap; }
 #footer a { color: var(--accent); }
-.ring-weak { fill: none; stroke: #39c5ff; stroke-width: 2; }
-.weak-mark { fill: #39c5ff; stroke: #0c0a08; stroke-width: 1; pointer-events: none; }
+.ring-weak { fill: none; stroke: #ff4fd8; stroke-width: 2; }
+.weak-mark { fill: #ff4fd8; stroke: #0c0a08; stroke-width: 1; pointer-events: none; }
 .weak-mark-t { fill: #0c0a08; font-size: 8px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
-.badge.weak { background: #39c5ff; }
+.badge.weak { background: #ff4fd8; }
 .label.named { fill: #ffe6a8; font-weight: 600; }
 #labelMode { font-size: 12px; padding: 1px 4px; margin-inline-start: 4px; }
