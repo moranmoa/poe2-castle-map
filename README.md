@@ -36,6 +36,14 @@ Why these languages: after English, Russian, Brazilian Portuguese, German, Chine
 - Castle #79, which is referenced by its neighbours but missing from the API, is drawn as "?" at an estimated position.
 - Pan and zoom with mouse or touch. Hover tooltips. A deep link per castle (`#trade/12`).
 
+**Castle names (Trade league):** 45 of the 99 castles show their in-game name, on the map labels, the castle panel, the table, search and lists. Labels can show the name, the owner or both. A custom name you type in the castle panel takes priority. The API has no names, so they come from:
+- 44 names matched in-game by [wraeclastatlas.com](https://wraeclastatlas.com/). Each one was checked against the castle's atlas block in the API and against the in-game name list on [exalted.gg](https://exalted.gg/poe2/castles).
+- #62 *Asenath Keep*, read from the in-game tooltip.
+- A name is only shown while the castle at that index is still at the same block. Other leagues use a different castle layout, so they show no names.
+- Names are proper nouns and stay in English. Naming rules are on the [poe2wiki](https://www.poe2wiki.net/wiki/Conquerors_of_Wraeclast).
+
+**New content from GGG:** new castles, a new faction or castles outside the current area are picked up automatically. Each new faction gets its own color and filter.
+
 **Filters:** faction, text search (player / castle # / custom name), minimum strength, minimum commanders, captured within (1 h – 1 week), front line only, under attack only, weakest 5 only. Stats follow the filters.
 
 **Castle panel:**

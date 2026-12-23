@@ -111,3 +111,5 @@ html[dir=rtl] #mapOptions, html[dir=rtl] #legend, html[dir=rtl] #tooltip { direc
 .weak-mark { fill: #39c5ff; stroke: #0c0a08; stroke-width: 1; pointer-events: none; }
 .weak-mark-t { fill: #0c0a08; font-size: 8px; font-weight: 700; text-anchor: middle; dominant-baseline: central; pointer-events: none; }
 .badge.weak { background: #39c5ff; }
+.label.named { fill: #ffe6a8; font-weight: 600; }
+#labelMode { font-size: 12px; padding: 1px 4px; margin-inline-start: 4px; }

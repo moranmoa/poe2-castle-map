@@ -2,8 +2,10 @@
 'use strict';
 
 const S = 40;                       // pixels per atlas block
+// Known factions; any new faction that appears in the API is added at runtime (see addFaction)
 const FACTIONS = ['Ezomyte', 'Maraketh', 'Karui'];
 const FCOLOR = { Ezomyte: '#4fb37a', Maraketh: '#e0b23c', Karui: '#e0614f' };
+const EXTRA_COLORS = ['#9b7bff', '#3fb6c9', '#d77bd0', '#8fbf3f', '#ff8a3d'];
 const LEAGUE_API = {
   trade: 'Conquerors of Wraeclast', hc: 'HC Conquerors of Wraeclast',
   ssf: 'SSF Conquerors of Wraeclast', hcssf: 'HC SSF Conquerors of Wraeclast',
@@ -65,7 +67,8 @@ const state = {
   // the local proxy (server.js) only exists on localhost; on GitHub Pages go straight to the static data
   useStatic: !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname),
 };
-const castleName = c => state.names[state.league + ':' + c.index] || t('castle', { n: c.index });
+// custom name (user, localStorage) > official in-game name > "Castle #n"
+const castleName = c => state.names[state.league + ':' + c.index] || c.official || t('castle', { n: c.index });
 
 /* ------------------------------------------------------------------ data */
 async function fetchJSON(url) {
@@ -112,6 +115,11 @@ function process(json) {
   const rows = json.data || [];
   state.now = json.meta?.last_update ? Date.parse(json.meta.last_update) : Date.now();
   const castles = rows.map(c => ({ ...c }));
+  for (const c of castles) if (c.faction && !FACTIONS.includes(c.faction)) addFaction(c.faction);
+  // map bounds follow the data, so new castles outside the current area still fit
+  const bxs = castles.map(c => c.block_x), bys = castles.map(c => c.block_y);
+  state.bx0 = Math.min(-24, Math.min(...bxs) - 3); state.bx1 = Math.max(24, Math.max(...bxs) + 3);
+  state.by0 = Math.min(-2, Math.min(...bys) - 3); state.by1 = Math.max(23, Math.max(...bys) + 3);
   state.byIdx = new Map(castles.map(c => [c.index, c]));
 
   const edges = [], seen = new Set(), missing = new Map();
@@ -142,6 +150,9 @@ function process(json) {
     c.ownerCount = ownerCount[c.account];
     c.attack = !!(c.flags && c.flags.UnderAttack);
     c.weakRank = null;
+    const nm = (typeof CASTLE_NAMES !== 'undefined' && CASTLE_NAMES[state.league] || {})[c.index];
+    c.official = nm && nm[1] === c.block_x && nm[2] === c.block_y ? nm[0] : null;
+    c.officialSrc = c.official ? nm[3] : null;
   }
   // 5 weakest per faction: lowest relative_strength, ties → fewer commanders, then oldest capture (then lower index)
   state.weakest = {};
@@ -222,21 +233,21 @@ function renderLegend() {
 }
 
 /* ------------------------------------------------------------------ map */
-const P = c => [(c.block_x + 24) * S, (23 - c.block_y) * S];   // atlas y grows upward
-const MAP_W = 48 * S, MAP_H = 25 * S;
+const P = c => [(c.block_x - state.bx0) * S, (state.by1 - c.block_y) * S];   // atlas y grows upward
+const mapW = () => (state.bx1 - state.bx0) * S, mapH = () => (state.by1 - state.by0) * S;
 
 function renderTerritory() {
   const img = $('#territory');
   if (!$('#optTerritory').checked) { img.setAttribute('href', ''); return; }
   const step = 0.125, maxD = 2.4;
-  const w = Math.round(48 / step), h = Math.round(25 / step);
+  const w = Math.round((state.bx1 - state.bx0) / step), h = Math.round((state.by1 - state.by0) / step);
   const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d'); const id = ctx.createImageData(w, h);
   const pts = state.castles.map(c => [c.block_x, c.block_y, toRgb(nodeColor(c))]);
   for (let py = 0; py < h; py++) {
-    const by = 23 - py * step;
+    const by = state.by1 - py * step;
     for (let px = 0; px < w; px++) {
-      const bx = px * step - 24;
+      const bx = px * step + state.bx0;
       let best = 1e9, bi = -1, second = 1e9;
       for (let i = 0; i < pts.length; i++) {
         const dx = pts[i][0] - bx, dy = pts[i][1] - by, d = dx * dx + dy * dy;
@@ -251,7 +262,7 @@ function renderTerritory() {
   }
   ctx.putImageData(id, 0, 0);
   img.setAttribute('href', cv.toDataURL());
-  img.setAttribute('x', 0); img.setAttribute('y', 0); img.setAttribute('width', MAP_W); img.setAttribute('height', MAP_H);
+  img.setAttribute('x', 0); img.setAttribute('y', 0); img.setAttribute('width', mapW()); img.setAttribute('height', mapH());
 }
 const rgbCache = new Map();
 function toRgb(c) {
@@ -265,8 +276,8 @@ function renderMap() {
   state.maxCmd = Math.max(1, ...state.castles.map(c => c.commanders));
   const grid = $('#gridLayer'), E = $('#edgeLayer'), N = $('#nodeLayer'), Lb = $('#labelLayer');
   grid.innerHTML = E.innerHTML = N.innerHTML = Lb.innerHTML = '';
-  for (let x = 0; x <= 48; x += 2) el('line', { x1: x * S, y1: 0, x2: x * S, y2: MAP_H, class: 'gridline' }, grid);
-  for (let y = 0; y <= 25; y += 2) el('line', { x1: 0, y1: y * S, x2: MAP_W, y2: y * S, class: 'gridline' }, grid);
+  for (let x = 0; x * S <= mapW(); x += 2) el('line', { x1: x * S, y1: 0, x2: x * S, y2: mapH(), class: 'gridline' }, grid);
+  for (let y = 0; y * S <= mapH(); y += 2) el('line', { x1: 0, y1: y * S, x2: mapW(), y2: y * S, class: 'gridline' }, grid);
 
   const showEdges = $('#optEdges').checked, showFront = $('#optFront').checked;
   state.edgeEls = [];
@@ -299,7 +310,12 @@ function renderMap() {
       el('circle', { cx: bx, cy: by, r: 6, class: 'weak-mark' }, g);
       el('text', { x: bx, y: by, class: 'weak-mark-t', text: c.weakRank }, g);
     }
-    const lab = labels ? el('text', { x, y: y + r + 11, class: 'label', text: shortName(c.account) }, Lb) : null;
+    let lab = null;
+    if (labels) {
+      const mode = $('#labelMode').value, nm = state.names[state.league + ':' + c.index] || c.official, own = shortName(c.account);
+      const txt = mode === 'owner' ? own : mode === 'name' ? (nm || '') : mode === 'both' ? (nm ? nm + ' · ' + own : own) : (nm || own);
+      if (txt) lab = el('text', { x, y: y + r + 11, class: 'label' + (nm && mode !== 'owner' ? ' named' : ''), text: txt }, Lb);
+    }
     state.nodeEls.set(c.index, { g, lab });
     g.addEventListener('click', ev => { ev.stopPropagation(); select(c.index); });
     g.addEventListener('mouseenter', ev => showTip(c, ev));
@@ -404,7 +420,8 @@ function select(i, center) {
   switchTab('details');
   history.replaceState(null, '', `#${state.league}/${i}`);
 }
-const castleLink = c => `<a href="#" data-sel="${c.index}" style="color:${FCOLOR[c.faction]}">#${c.index}</a>`;
+const castleLink = c => { const nm = state.names[state.league + ':' + c.index] || c.official;
+  return `<a href="#" data-sel="${c.index}" style="color:${FCOLOR[c.faction]}">#${c.index}${nm ? ' ' + esc(nm) : ''}</a>`; };
 const nameSpan = a => `<span class="ltr">${esc(shortName(a))}</span>`;
 function renderDetails() {
   const box = $('#tab-details');
@@ -418,6 +435,7 @@ function renderDetails() {
       ${c.attack ? `<span class="badge attack">⚔ ${t('badge.attack')}</span>` : ''}
       ${c.weakRank ? `<span class="badge weak">${t('badge.weak', { k: c.weakRank, f: c.faction })}</span>` : ''}</h2>
     <input class="rename" id="rename" placeholder="${esc(t('rename.ph'))}" value="${esc(state.names[state.league + ':' + c.index] || '')}">
+    ${c.official ? `<p class="muted" style="font-size:11px;margin:4px 0 0">${t('name.official', { n: esc(c.official), s: t('nsrc.' + c.officialSrc) })}</p>` : ''}
     <h3>${t('h.ownership')}</h3>
     <dl class="kv">
       <dt>${t('owner')}</dt><dd class="ltr">${esc(c.account)}</dd>
@@ -527,7 +545,7 @@ function renderStats() {
 }
 function captureChart(cs) {
   const days = {};
-  for (const c of cs) if (c.captured) { const d = c.captured.slice(0, 10); (days[d] ||= { Ezomyte: 0, Maraketh: 0, Karui: 0 })[c.faction]++; }
+  for (const c of cs) if (c.captured) { const d = c.captured.slice(0, 10); (days[d] ||= Object.fromEntries(FACTIONS.map(f => [f, 0])))[c.faction]++; }
   const keys = Object.keys(days).sort(); if (!keys.length) return `<p class="muted">${t('noData')}</p>`;
   const W = 420, H = 130, bw = Math.min(36, (W - 20) / keys.length - 4), max = Math.max(...keys.map(k => FACTIONS.reduce((s, f) => s + days[k][f], 0)));
   let svg = `<svg class="chart" width="${W}" height="${H + 18}" style="direction:ltr">`;
@@ -646,6 +664,15 @@ function renderAll() {
   setStatus(t('status', { t: fmtDate(state.raw.meta?.last_update), src: t(state.sourceKey) }));
 }
 
+function addChip(f) {
+  const b = el('button', { class: 'chip', html: `<span class="dot" style="background:${FCOLOR[f]}"></span>${esc(f)}` }, $('#factionChips'));
+  b.onclick = () => { const s = state.filters.factions; s.has(f) ? s.delete(f) : s.add(f); b.classList.toggle('off', !s.has(f)); refreshFilters(); };
+}
+function addFaction(f) {
+  FACTIONS.push(f); FCOLOR[f] = EXTRA_COLORS[(FACTIONS.length - 4) % EXTRA_COLORS.length];
+  state.filters.factions.add(f); addChip(f);
+}
+
 function setupUI() {
   const ls = $('#lang');
   for (const [code, L] of Object.entries(LANGS)) el('option', { value: code, text: L.name }, ls);
@@ -658,10 +685,7 @@ function setupUI() {
   $('#search').oninput = e => { state.filters.text = e.target.value; refreshFilters(); };
   $('#search').onkeydown = e => { if (e.key !== 'Enter') return; const hit = state.castles.filter(passes); if (hit.length) select(hit[0].index, true); };
   const chips = $('#factionChips');
-  for (const f of FACTIONS) {
-    const b = el('button', { class: 'chip', html: `<span class="dot" style="background:${FCOLOR[f]}"></span>${f}` }, chips);
-    b.onclick = () => { const s = state.filters.factions; s.has(f) ? s.delete(f) : s.add(f); b.classList.toggle('off', !s.has(f)); refreshFilters(); };
-  }
+  FACTIONS.forEach(addChip);
   $('#fStrength').oninput = e => { state.filters.minStr = +e.target.value; $('#fStrengthV').textContent = e.target.value + '%'; refreshFilters(); };
   $('#fCmd').oninput = e => { state.filters.minCmd = +e.target.value || 0; refreshFilters(); };
   $('#fAge').onchange = e => { state.filters.ageH = +e.target.value || 0; refreshFilters(); };
@@ -675,7 +699,7 @@ function setupUI() {
   };
   $('#colorMode').onchange = e => { state.colorMode = e.target.value; renderLegend(); renderTerritory(); renderMap(); };
   $('#optTerritory').onchange = renderTerritory;
-  ['#optEdges', '#optFront', '#optLabels', '#optSize'].forEach(s => $(s).onchange = renderMap);
+  ['#optEdges', '#optFront', '#optLabels', '#optSize', '#labelMode'].forEach(s => $(s).onchange = renderMap);
   $('#optWeak').onchange = () => { renderLegend(); renderMap(); };
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
   window.addEventListener('resize', () => { if (state.castles.length) fit(); });

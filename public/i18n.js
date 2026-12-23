@@ -65,6 +65,7 @@ const I18N = {
     'evf.all': 'All', 'evf.capture': 'Captures', 'evf.cross': 'Cross-faction captures', 'evf.attack': 'Attacks', 'evf.cmd': 'Commander changes',
     'ev.empty': 'No changes recorded yet. They will appear here once the state on GGG’s servers changes.',
     'dur.min': '{n} min', 'dur.h': '{n} h', 'dur.d': '{n} days', footer: 'Unofficial fan tool · data: GGG public API',
+    'lbl.auto': "castle name, else owner", 'lbl.name': "castle name only", 'lbl.owner': "owner", 'lbl.both': "name · owner", 'name.official': "Official name: {n} · source: {s}", 'nsrc.wa': "in-game names collected by wraeclastatlas.com, cross-checked with exalted.gg", 'nsrc.ingame': "in-game tooltip",
   },
 
   ru: {
@@ -120,6 +121,7 @@ const I18N = {
     'evf.all': 'Все', 'evf.capture': 'Захваты', 'evf.cross': 'Захваты между фракциями', 'evf.attack': 'Атаки', 'evf.cmd': 'Изменения командиров',
     'ev.empty': 'Изменений пока нет. Они появятся, когда состояние на серверах GGG изменится.',
     'dur.min': '{n} мин', 'dur.h': '{n} ч', 'dur.d': '{n} дн.', footer: 'Неофициальный фан-инструмент · данные: публичный API GGG',
+    'lbl.auto': "название, иначе владелец", 'lbl.name': "только название", 'lbl.owner': "владелец", 'lbl.both': "название · владелец", 'name.official': "Официальное название: {n} · источник: {s}", 'nsrc.wa': "игровые названия, собранные wraeclastatlas.com, сверены с exalted.gg", 'nsrc.ingame': "подсказка в игре",
   },
 
   'pt-BR': {
@@ -175,6 +177,7 @@ const I18N = {
     'evf.all': 'Todos', 'evf.capture': 'Capturas', 'evf.cross': 'Capturas entre facções', 'evf.attack': 'Ataques', 'evf.cmd': 'Mudanças de comandantes',
     'ev.empty': 'Nenhuma mudança registrada ainda. Elas aparecerão quando o estado nos servidores da GGG mudar.',
     'dur.min': '{n} min', 'dur.h': '{n} h', 'dur.d': '{n} dias', footer: 'Ferramenta de fã não oficial · dados: API pública da GGG',
+    'lbl.auto': "nome do castelo, senão dono", 'lbl.name': "só nome do castelo", 'lbl.owner': "dono", 'lbl.both': "nome · dono", 'name.official': "Nome oficial: {n} · fonte: {s}", 'nsrc.wa': "nomes do jogo coletados por wraeclastatlas.com, conferidos com exalted.gg", 'nsrc.ingame': "tooltip do jogo",
   },
 
   de: {
@@ -230,6 +233,7 @@ const I18N = {
     'evf.all': 'Alle', 'evf.capture': 'Eroberungen', 'evf.cross': 'Eroberungen zwischen Fraktionen', 'evf.attack': 'Angriffe', 'evf.cmd': 'Kommandanten-Änderungen',
     'ev.empty': 'Noch keine Änderungen. Sie erscheinen, sobald sich der Stand auf den GGG-Servern ändert.',
     'dur.min': '{n} Min.', 'dur.h': '{n} Std.', 'dur.d': '{n} Tage', footer: 'Inoffizielles Fan-Tool · Daten: öffentliche GGG-API',
+    'lbl.auto': "Burgname, sonst Besitzer", 'lbl.name': "nur Burgname", 'lbl.owner': "Besitzer", 'lbl.both': "Name · Besitzer", 'name.official': "Offizieller Name: {n} · Quelle: {s}", 'nsrc.wa': "Spielnamen gesammelt von wraeclastatlas.com, abgeglichen mit exalted.gg", 'nsrc.ingame': "Tooltip im Spiel",
   },
 
   'zh-CN': {
@@ -285,6 +289,7 @@ const I18N = {
     'evf.all': '全部', 'evf.capture': '占领', 'evf.cross': '跨阵营占领', 'evf.attack': '攻击', 'evf.cmd': '指挥官变化',
     'ev.empty': '尚无变化记录。GGG 服务器上的状态变化后将显示在这里。',
     'dur.min': '{n} 分钟', 'dur.h': '{n} 小时', 'dur.d': '{n} 天', footer: '非官方粉丝工具 · 数据：GGG 公共 API',
+    'lbl.auto': "城堡名称，否则所有者", 'lbl.name': "仅城堡名称", 'lbl.owner': "所有者", 'lbl.both': "名称 · 所有者", 'name.official': "官方名称：{n} · 来源：{s}", 'nsrc.wa': "wraeclastatlas.com 收集的游戏内名称，已与 exalted.gg 核对", 'nsrc.ingame': "游戏内提示",
   },
 
   ko: {
@@ -340,6 +345,7 @@ const I18N = {
     'evf.all': '전체', 'evf.capture': '점령', 'evf.cross': '세력 간 점령', 'evf.attack': '공격', 'evf.cmd': '지휘관 변화',
     'ev.empty': '아직 기록된 변화가 없습니다. GGG 서버 상태가 바뀌면 여기에 표시됩니다.',
     'dur.min': '{n}분', 'dur.h': '{n}시간', 'dur.d': '{n}일', footer: '비공식 팬 도구 · 데이터: GGG 공개 API',
+    'lbl.auto': "성 이름, 없으면 소유자", 'lbl.name': "성 이름만", 'lbl.owner': "소유자", 'lbl.both': "이름 · 소유자", 'name.official': "공식 이름: {n} · 출처: {s}", 'nsrc.wa': "wraeclastatlas.com이 수집한 게임 내 이름, exalted.gg와 교차 확인", 'nsrc.ingame': "게임 내 툴팁",
   },
 
   he: {
@@ -395,6 +401,7 @@ const I18N = {
     'evf.all': 'הכל', 'evf.capture': 'כיבושים', 'evf.cross': 'כיבושים בין פלגים', 'evf.attack': 'מתקפות', 'evf.cmd': 'שינויי מפקדים',
     'ev.empty': 'עדיין לא נרשמו שינויים. יופיעו כאן כשהמצב בשרתים של GGG ישתנה.',
     'dur.min': '{n} דק׳', 'dur.h': '{n} שע׳', 'dur.d': '{n} ימים', footer: 'כלי מעריצים לא רשמי · נתונים: ה־API הציבורי של GGG',
+    'lbl.auto': "שם הטירה, אחרת בעלים", 'lbl.name': "רק שם הטירה", 'lbl.owner': "בעלים", 'lbl.both': "שם · בעלים", 'name.official': "שם רשמי: {n} · מקור: {s}", 'nsrc.wa': "שמות מהמשחק שנאספו ע״י wraeclastatlas.com, הוצלבו מול exalted.gg", 'nsrc.ingame': "חלונית מידע במשחק",
   },
 };
 
