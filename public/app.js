@@ -252,7 +252,11 @@ const mapW = () => (state.X1 - state.X0) * S, mapH = () => (state.Y1 - state.Y0)
 // at any zoom. Edges between cells of different factions are drawn as border lines.
 function renderTerritory() {
   computeBounds();
-  const G = $('#territory'); G.innerHTML = '';
+  let G = $('#territory');
+  if (G.tagName.toLowerCase() !== 'g') {   // an older cached index.html still has <image id="territory">
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.id = 'territory'; G.replaceWith(g); G = g;
+  }
+  G.innerHTML = '';
   if (!$('#optTerritory').checked || !state.castles.length) return;
   const R = 2.4, SEG = 40;
   const pts = state.castles.map(c => { const [x, y] = T(c.block_x, c.block_y); return { c, x, y }; });
