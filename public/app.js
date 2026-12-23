@@ -248,34 +248,64 @@ function computeBounds() {
 const P = c => { const [x, y] = T(c.block_x, c.block_y); return [(x - state.X0) * S, (y - state.Y0) * S]; };
 const mapW = () => (state.X1 - state.X0) * S, mapH = () => (state.Y1 - state.Y0) * S;
 
+// Territory: vector cells (each castle's nearest-area, clipped to a circle) drawn in SVG, so borders stay sharp
+// at any zoom. Edges between cells of different factions are drawn as border lines.
 function renderTerritory() {
-  const img = $('#territory');
   computeBounds();
-  if (!$('#optTerritory').checked) { img.setAttribute('href', ''); return; }
-  const step = 0.125, maxD = 2.4;
-  const w = Math.round((state.X1 - state.X0) / step), h = Math.round((state.Y1 - state.Y0) / step);
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d'); const id = ctx.createImageData(w, h);
-  const pts = state.castles.map(c => [...T(c.block_x, c.block_y), toRgb(nodeColor(c))]);
-  for (let py = 0; py < h; py++) {
-    const by = state.Y0 + py * step;
-    for (let px = 0; px < w; px++) {
-      const bx = state.X0 + px * step;
-      let best = 1e9, bi = -1, second = 1e9;
-      for (let i = 0; i < pts.length; i++) {
-        const dx = pts[i][0] - bx, dy = pts[i][1] - by, d = dx * dx + dy * dy;
-        if (d < best) { second = best; best = d; bi = i; } else if (d < second) second = d;
+  const G = $('#territory'); G.innerHTML = '';
+  if (!$('#optTerritory').checked || !state.castles.length) return;
+  const R = 2.4, SEG = 40;
+  const pts = state.castles.map(c => { const [x, y] = T(c.block_x, c.block_y); return { c, x, y }; });
+  const px = (x, y) => [((x - state.X0) * S).toFixed(1), ((y - state.Y0) * S).toFixed(1)];
+  const cells = pts.map((p, i) => {
+    let poly = [];
+    for (let k = 0; k < SEG; k++) { const a = k / SEG * 2 * Math.PI; poly.push([p.x + R * Math.cos(a), p.y + R * Math.sin(a), -1]); }
+    const near = [];
+    for (let j = 0; j < pts.length; j++) {
+      if (j === i) continue;
+      const q = pts[j], dx = q.x - p.x, dy = q.y - p.y;
+      if (dx * dx + dy * dy > 4 * R * R) continue;
+      near.push(j);
+      // keep the half-plane closer to p: (v - m)·(q - p) <= 0
+      const mx = (p.x + q.x) / 2, my = (p.y + q.y) / 2, side = v => (v[0] - mx) * dx + (v[1] - my) * dy;
+      const out = [];
+      for (let k = 0; k < poly.length; k++) {
+        const A = poly[k], B = poly[(k + 1) % poly.length], sa = side(A), sb = side(B);
+        if (sa <= 0) out.push(A);
+        if ((sa <= 0) !== (sb <= 0)) {
+          const t = sa / (sa - sb);
+          out.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, j]);   // vertex on the bisector with j
+        }
       }
-      const d = Math.sqrt(best);
-      if (d > maxD) continue;
-      const o = (py * w + px) * 4, col = pts[bi][2];
-      const border = Math.sqrt(second) - d < 0.12 ? 0.55 : 1;
-      id.data[o] = col[0]; id.data[o + 1] = col[1]; id.data[o + 2] = col[2]; id.data[o + 3] = (1 - Math.pow(d / maxD, 2)) * 120 * border;
+      // tag original vertices that sit on this bisector so shared edges can be found
+      poly = out;
+      if (poly.length < 3) break;
     }
+    return { p, poly, near };
+  });
+  const gCells = el('g', { class: 'terr-cells' }, G), gEdges = el('g', { class: 'terr-edges' }, G);
+  for (const { p, poly } of cells) {
+    if (poly.length < 3) continue;
+    el('path', { d: 'M' + poly.map(v => px(v[0], v[1]).join(',')).join('L') + 'Z', fill: nodeColor(p.c), class: 'terr-cell' }, gCells);
   }
-  ctx.putImageData(id, 0, 0);
-  img.setAttribute('href', cv.toDataURL());
-  img.setAttribute('x', 0); img.setAttribute('y', 0); img.setAttribute('width', mapW()); img.setAttribute('height', mapH());
+  // shared edges: consecutive vertices that both lie on the bisector with the same neighbour j
+  const onBis = (v, p, q) => Math.abs((v[0] - (p.x + q.x) / 2) * (q.x - p.x) + (v[1] - (p.y + q.y) / 2) * (q.y - p.y)) < 1e-6;
+  const drawn = new Set();
+  cells.forEach(({ p, poly, near }, i) => {
+    for (let k = 0; k < poly.length; k++) {
+      const A = poly[k], B = poly[(k + 1) % poly.length];
+      for (const j of near) {
+        if (j < i && drawn.has(j + '-' + i)) continue;
+        const q = pts[j];
+        if (onBis(A, p, q) && onBis(B, p, q)) {
+          drawn.add(i + '-' + j);
+          const [x1, y1] = px(A[0], A[1]), [x2, y2] = px(B[0], B[1]);
+          el('line', { x1, y1, x2, y2, class: p.c.faction !== q.c.faction ? 'terr-front' : 'terr-inner' }, gEdges);
+          break;
+        }
+      }
+    }
+  });
 }
 const rgbCache = new Map();
 function toRgb(c) {

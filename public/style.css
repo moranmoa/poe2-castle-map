@@ -113,3 +113,6 @@ html[dir=rtl] #mapOptions, html[dir=rtl] #legend, html[dir=rtl] #tooltip { direc
 .badge.weak { background: #ff4fd8; }
 .label.named { fill: #ffe6a8; font-weight: 600; }
 #labelMode { font-size: 12px; padding: 1px 4px; margin-inline-start: 4px; }
+.terr-cell { fill-opacity: .26; stroke: none; }
+.terr-inner { stroke: #000; stroke-opacity: .22; stroke-width: 1; }
+.terr-front { stroke: #f5e9cf; stroke-opacity: .75; stroke-width: 2.2; stroke-linecap: round; }
