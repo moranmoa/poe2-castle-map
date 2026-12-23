@@ -116,3 +116,9 @@ html[dir=rtl] #mapOptions, html[dir=rtl] #legend, html[dir=rtl] #tooltip { direc
 .terr-cell { fill-opacity: .26; stroke: none; }
 .terr-inner { stroke: #000; stroke-opacity: .22; stroke-width: 1; }
 .terr-front { stroke: #f5e9cf; stroke-opacity: .75; stroke-width: 2.2; stroke-linecap: round; }
+.landmark { pointer-events: auto; }
+.lm-stone { fill: #8a7a68; stroke: #2a231b; stroke-width: 1.2; }
+.lm-keep { fill: #c98f6a; stroke: #2a1d14; stroke-width: 1.5; }
+.lm-zig { fill: #e0782f; stroke: #2a1d14; stroke-width: 1.5; }
+.lm-door { fill: #1a140f; }
+.lm-label { font-size: 11px; fill: #f3d9b5; text-anchor: middle; font-style: italic; paint-order: stroke; stroke: #0c0a08; stroke-width: 3px; }

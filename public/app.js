@@ -319,6 +319,32 @@ function toRgb(c) {
   const m = getComputedStyle(tmp).color.match(/\d+/g).map(Number).slice(0, 3); tmp.remove(); rgbCache.set(c, m); return m;
 }
 
+// Fixed atlas landmarks (not in the API). Positions in atlas blocks, placed from an in-game comparison.
+// Artwork is drawn here as simple original SVG shapes.
+const LANDMARKS = [
+  { id: 'monoliths', block_x: -0.06, block_y: 1.53, label: () => t('lm.monoliths') },
+  { id: 'ziggurat', block_x: 0.20, block_y: -1.71, label: () => 'Ziggurat Refuge' },
+];
+function drawLandmark(lm, parent) {
+  const [x, y] = P(lm);
+  const g = el('g', { class: 'landmark lm-' + lm.id, transform: `translate(${x},${y}) scale(1.5)` }, parent);
+  if (lm.id === 'monoliths') {
+    // ring of obelisks around a small keep
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * 2 * Math.PI - Math.PI / 2, ox = Math.cos(a) * 30, oy = Math.sin(a) * 22;
+      el('path', { d: `M${ox - 3.5},${oy + 7}L${ox - 2.5},${oy - 9}L${ox},${oy - 13}L${ox + 2.5},${oy - 9}L${ox + 3.5},${oy + 7}Z`, class: 'lm-stone' }, g);
+    }
+    el('path', { d: 'M-14,10L-14,-6L-10,-6L-10,-12L-6,-12L-6,-6L-2,-6L-2,-14L2,-14L2,-6L6,-6L6,-12L10,-12L10,-6L14,-6L14,10Z', class: 'lm-keep' }, g);
+    el('path', { d: 'M-3,10L-3,3Q0,-1 3,3L3,10Z', class: 'lm-door' }, g);
+  } else {
+    // stepped pyramid
+    el('path', { d: 'M-20,12L20,12L15,5L-15,5Z M-14,4L14,4L9,-3L-9,-3Z M-8,-4L8,-4L3,-11L-3,-11Z', class: 'lm-zig' }, g);
+    el('path', { d: 'M-2,12L-2,7L2,7L2,12Z', class: 'lm-door' }, g);
+  }
+  el('text', { y: 28, class: 'lm-label', text: lm.label() }, g);
+  el('title', { text: lm.label() }, g);
+}
+
 function renderMap() {
   computeBounds();
   state.maxCmd = Math.max(1, ...state.castles.map(c => c.commanders));
@@ -326,6 +352,7 @@ function renderMap() {
   grid.innerHTML = E.innerHTML = N.innerHTML = Lb.innerHTML = '';
   for (let x = 0; x * S <= mapW(); x += 2) el('line', { x1: x * S, y1: 0, x2: x * S, y2: mapH(), class: 'gridline' }, grid);
   for (let y = 0; y * S <= mapH(); y += 2) el('line', { x1: 0, y1: y * S, x2: mapW(), y2: y * S, class: 'gridline' }, grid);
+  if ($('#optLandmarks').checked) LANDMARKS.forEach(lm => drawLandmark(lm, grid));
 
   const showEdges = $('#optEdges').checked, showFront = $('#optFront').checked;
   state.edgeEls = [];
@@ -747,7 +774,7 @@ function setupUI() {
   };
   $('#colorMode').onchange = e => { state.colorMode = e.target.value; renderLegend(); renderTerritory(); renderMap(); };
   $('#optTerritory').onchange = renderTerritory;
-  ['#optEdges', '#optFront', '#optLabels', '#optSize', '#labelMode'].forEach(s => $(s).onchange = renderMap);
+  ['#optEdges', '#optFront', '#optLabels', '#optSize', '#labelMode', '#optLandmarks'].forEach(s => $(s).onchange = renderMap);
   $('#optRotate').onchange = () => { localStorage.setItem('cm.rotate', $('#optRotate').checked ? '1' : '0'); renderTerritory(); renderMap(); fit(); };
   $('#optRotate').checked = localStorage.getItem('cm.rotate') !== '0';
   $('#optWeak').onchange = () => { renderLegend(); renderMap(); };
