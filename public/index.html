@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Castle Map – Conquerors of Wraeclast</title>
+<meta name="description" content="Interactive map of Path of Exile 2 endgame castles (Conquerors of Wraeclast): factions, front lines, strength, commanders, history.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1><span data-i18n="title">Castle Map</span> <small>Conquerors of Wraeclast</small></h1>
+  <select id="league" data-i18n-title="league">
+    <option value="trade">Trade</option>
+    <option value="hc">Hardcore</option>
+    <option value="ssf">SSF</option>
+    <option value="hcssf">HC SSF</option>
+  </select>
+  <input id="search" type="search" data-i18n-ph="search.ph">
+  <button id="refresh" data-i18n="refresh" data-i18n-title="refresh.title">⟳ Refresh</button>
+  <span id="status" class="muted"></span>
+  <span class="spacer"></span>
+  <select id="lang" data-i18n-title="lang"></select>
+</header>
+
+<main>
+  <section id="mapWrap">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg">
+      <g id="viewport">
+        <image id="territory" preserveAspectRatio="none"></image>
+        <g id="gridLayer"></g>
+        <g id="edgeLayer"></g>
+        <g id="nodeLayer"></g>
+        <g id="labelLayer"></g>
+      </g>
+    </svg>
+    <div id="tooltip" hidden></div>
+    <div id="mapControls">
+      <button data-zoom="1.25" data-i18n-title="zoomIn">+</button>
+      <button data-zoom="0.8" data-i18n-title="zoomOut">−</button>
+      <button id="fit" data-i18n-title="fit">⌖</button>
+    </div>
+    <div id="legend"></div>
+    <div id="mapOptions"><details open><summary data-i18n="view">Display</summary><div class="opts">
+      <label><span data-i18n="colorBy">Color by</span>
+        <select id="colorMode">
+          <option value="faction" data-i18n="cm.faction"></option>
+          <option value="owner" data-i18n="cm.owner"></option>
+          <option value="strength" data-i18n="cm.strength"></option>
+          <option value="commanders" data-i18n="cm.commanders"></option>
+          <option value="age" data-i18n="cm.age"></option>
+          <option value="exposure" data-i18n="cm.exposure"></option>
+          <option value="cluster" data-i18n="cm.cluster"></option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="optTerritory" checked> <span data-i18n="opt.territory"></span></label>
+      <label><input type="checkbox" id="optEdges" checked> <span data-i18n="opt.edges"></span></label>
+      <label><input type="checkbox" id="optFront" checked> <span data-i18n="opt.front"></span></label>
+      <label><input type="checkbox" id="optLabels" checked> <span data-i18n="opt.labels"></span></label>
+      <label><input type="checkbox" id="optSize"> <span data-i18n="opt.size"></span></label>
+      <label><input type="checkbox" id="optWeak" checked> <span data-i18n="opt.weak"></span></label>
+    </div></details></div>
+    <div id="footer" class="muted"><span data-i18n="footer"></span> · <a href="https://github.com/moranmoa/poe2-castle-map" target="_blank" rel="noopener">GitHub</a></div>
+  </section>
+
+  <aside>
+    <div id="filters">
+      <div class="chips" id="factionChips"></div>
+      <div class="row">
+        <label><span data-i18n="f.minStr"></span> <input type="range" id="fStrength" min="0" max="100" value="0" step="5"><span id="fStrengthV">0%</span></label>
+        <label><span data-i18n="f.minCmd"></span> <input type="number" id="fCmd" min="0" value="0" style="width:5em"></label>
+      </div>
+      <div class="row">
+        <label><span data-i18n="f.age"></span>
+          <select id="fAge">
+            <option value="" data-i18n="age.any"></option><option value="1" data-i18n="age.1"></option><option value="6" data-i18n="age.6"></option>
+            <option value="24" data-i18n="age.24"></option><option value="72" data-i18n="age.72"></option><option value="168" data-i18n="age.168"></option>
+          </select></label>
+        <label><input type="checkbox" id="fFront"> <span data-i18n="f.front"></span></label>
+        <label><input type="checkbox" id="fAttack"> <span data-i18n="f.attack"></span></label>
+        <label><input type="checkbox" id="fWeak"> <span data-i18n="f.weak"></span></label>
+        <button id="fReset" class="link" data-i18n="f.reset"></button>
+      </div>
+      <div id="filterCount" class="muted"></div>
+    </div>
+    <nav id="tabs">
+      <button data-tab="details" class="active" data-i18n="tab.details"></button>
+      <button data-tab="stats" data-i18n="tab.stats"></button>
+      <button data-tab="table" data-i18n="tab.table"></button>
+      <button data-tab="events" data-i18n="tab.events"></button>
+    </nav>
+    <div id="tab-details" class="tab active"></div>
+    <div id="tab-stats" class="tab"></div>
+    <div id="tab-table" class="tab"></div>
+    <div id="tab-events" class="tab"></div>
+  </aside>
+</main>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

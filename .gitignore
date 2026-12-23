@@ -1,0 +1,5 @@
+# local-only
+/data/
+/.claude/
+node_modules/
+*.log

@@ -1,0 +1,8 @@
+{
+  "name": "poe2-castle-map",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Interactive map of Path of Exile 2 endgame castles (Conquerors of Wraeclast)",
+  "license": "MIT",
+  "scripts": { "start": "node server.js", "update-data": "node scripts/update-data.js" }
+}
